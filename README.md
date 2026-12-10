@@ -21,7 +21,7 @@ Lints the Arduino library for compliance and quality standards.
 
 **What it does:**
 - Downloads the `puara-arduino` artifact from a previous workflow step
-- Runs Arduino Lint with strict compliance and library manager submission checks
+- Runs Arduino Lint with strict compliance and the Library Manager rules for a library already in the index (`library-manager: update`)
 
 **Requires:**
 - The `puara-arduino` artifact to be available (typically from `generate-arduino-library`)
