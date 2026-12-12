@@ -36,22 +36,30 @@ runs:
         mkdir -p $HOME/Arduino/libraries
         ln -s $PWD $HOME/Arduino/libraries/puara
 
-    # Compile Example Sketches for TinyPICO
-    - name: Compile for TinyPICO
+    # Compile every example sketch of the generated library for TinyPICO.
+    # New examples are picked up without editing this list.
+    - name: Compile examples for TinyPICO
       shell: bash
       run: |
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/blobDetector/blobDetector.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/calibration/calibration.ino 
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/chrono/chrono.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/circularbuffer/circularbuffer.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/discretizer/discretizer.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/kalmanQuaternion/kalmanQuaternion.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/leakyintegrator/leakyintegrator.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/madgwickQuaternion/madgwickQuaternion.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/mahonyQuaternion/mahonyQuaternion.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/maprange/maprange.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/rollingminmax/rollingminmax.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/smooth/smooth.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/threshold/threshold.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/utils/wrap/wrap.ino
-        arduino-cli compile --fqbn esp32:esp32:um_tinypico examples/descriptors/button/button.ino 
+        OUT="${RUNNER_TEMP:-/tmp}/arduino-examples"
+        mkdir -p "$OUT/logs"
+        find examples -name '*.ino' | sort > "$OUT/sketches.txt"
+        echo "Compiling $(wc -l < "$OUT/sketches.txt") examples"
+        export OUT
+        xargs -P "$(nproc)" -I{} bash -c '
+          name=$(echo "{}" | tr "/" "_")
+          if arduino-cli compile --fqbn esp32:esp32:um_tinypico --build-path "$OUT/build/$name" "{}" > "$OUT/logs/$name.log" 2>&1; then
+            echo "OK   {}"
+          else
+            echo "FAIL {}"
+          fi' < "$OUT/sketches.txt" | sort | tee "$OUT/summary.txt"
+        failed=$(grep -c '^FAIL' "$OUT/summary.txt" || true)
+        if [ "$failed" -gt 0 ]; then
+          grep '^FAIL' "$OUT/summary.txt" | while read -r _ sketch; do
+            echo "::group::$sketch"
+            cat "$OUT/logs/$(echo "$sketch" | tr "/" "_").log"
+            echo "::endgroup::"
+          done
+          echo "::error::$failed example(s) failed to compile"
+          exit 1
+        fi

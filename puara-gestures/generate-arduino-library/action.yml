@@ -42,8 +42,10 @@ runs:
           git config user.email "puara-bot@sat.qc.ca"
 
           git checkout -b continuous
-        #  rm -rf "${PUARA_GESTURES_SOURCES[@]}" examples
-          mkdir -p examples 
+          # Start examples/ and src/ empty so the library mirrors puara-gestures.
+          # Files removed upstream (such as an old example) then leave the library too.
+          rm -rf examples src
+          mkdir -p examples
           mkdir -p src
         )
         # 2. Copy puara-gestures sources to puara-gestures-arduino
