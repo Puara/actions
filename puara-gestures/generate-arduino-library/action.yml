@@ -31,7 +31,7 @@ runs:
       run: |
         PUARA_GESTURES_SOURCES=(
           src include examples/arduino library.properties
-          LICENSE README.md
+          LICENSE README.md CHANGELOG.md
         )
 
         # 1. Recreate repo
@@ -56,6 +56,8 @@ runs:
           cp -rf include/* ../puara-gestures-arduino/src/
           cp library.properties ../puara-gestures-arduino/
           cp LICENSE ../puara-gestures-arduino/
+          # README.md and the Jab documentation link to CHANGELOG.md.
+          if [ -f CHANGELOG.md ]; then cp CHANGELOG.md ../puara-gestures-arduino/; fi
           cp README.md ../puara-gestures-arduino/)
 
         # 3. Copy IMU_Sensor_Fusion files into src/IMU_Sensor_Fusion/
