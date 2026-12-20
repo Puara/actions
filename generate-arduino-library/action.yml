@@ -51,7 +51,12 @@ runs:
         # 2. Copy puara-module
         (
           cd puara-module || exit 1
-          cp -rf "${PUARA_MODULE_SOURCES[@]}" ../puara-arduino/
+          # puara-module 1.x has a data folder, and later releases do not
+          for source in "${PUARA_MODULE_SOURCES[@]}"; do
+            if [ -e "$source" ]; then
+              cp -rf "$source" ../puara-arduino/
+            fi
+          done
         )
         # 3. Copy puara-module-templates
         (
@@ -69,7 +74,14 @@ runs:
               cp -rf "${headers[@]}" "../puara-arduino/examples/$template/"
             fi
 
-            cp -rf "$template/data" "../puara-arduino/examples/$template/data"
+            # The templates of puara-module 1.x have a data folder, and later ones a partition
+            # table, which the Arduino IDE reads from the sketch folder under this name
+            if [ -d "$template/data" ]; then
+              cp -rf "$template/data" "../puara-arduino/examples/$template/data"
+            fi
+            if [ -f "$template/partitions.csv" ]; then
+              cp -f "$template/partitions.csv" "../puara-arduino/examples/$template/partitions.csv"
+            fi
           done
         )
 
