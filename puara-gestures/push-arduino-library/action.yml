@@ -15,6 +15,16 @@ runs:
         repository: puara/puara-gestures-arduino
         path: puara-gestures-arduino
 
+    # The download below adds and replaces files, so a file removed from puara-gestures (such as an
+    # old example) would stay in the library. The artifact has no hidden files, and those stay.
+    # The files are deleted without git rm, so the check for changes below still finds an unchanged
+    # library equal to the last commit.
+    - name: Remove the old files of puara-gestures-arduino
+      shell: bash
+      run: |
+        cd puara-gestures-arduino || exit 1
+        git ls-files -z | grep -zv '^\.' | xargs -0 rm -f
+
     - name: Download puara-arduino artifact
       uses: actions/download-artifact@v4
       with:
