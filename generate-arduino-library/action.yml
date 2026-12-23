@@ -29,10 +29,11 @@ runs:
     - name: Generate puara-arduino repo
       shell: bash
       run: |
+        # puara-arduino keeps its own README.md, written for the Arduino IDE
         PUARA_MODULE_SOURCES=(
           src data
           .clang-format .gitignore library.properties
-          LICENSE README.md
+          LICENSE
         )
 
         PUARA_TEMPLATES=(
