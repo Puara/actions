@@ -29,7 +29,9 @@ runs:
         git checkout continuous
         # The download below adds and replaces files, so a source removed from puara-module would
         # stay in the library. The artifact has no hidden files, and those stay.
-        git ls-files -z | grep -zv '^\.' | xargs -0 git rm -q
+        # The files are deleted without git rm, so the check for changes below still finds an
+        # unchanged library equal to the last commit.
+        git ls-files -z | grep -zv '^\.' | xargs -0 rm -f
 
     # this should overwrite the changed files over the repository
     - name: Download puara-arduino artifact
