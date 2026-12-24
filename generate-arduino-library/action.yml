@@ -37,7 +37,7 @@ runs:
         )
 
         PUARA_TEMPLATES=(
-          basic OSC-Duplex OSC-Send OSC-Receive ble-advertising
+          basic filesystem OSC-Duplex OSC-Send OSC-Receive ble-advertising
         )
         # 1. Recreate repo
         (
