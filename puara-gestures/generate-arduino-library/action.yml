@@ -60,11 +60,14 @@ runs:
           if [ -f CHANGELOG.md ]; then cp CHANGELOG.md ../puara-gestures-arduino/; fi
           cp README.md ../puara-gestures-arduino/)
 
-        # 3. Copy IMU_Sensor_Fusion files into src/IMU_Sensor_Fusion/
-        mkdir -p puara-gestures-arduino/src/IMU_Sensor_Fusion
-        cp IMU_Sensor_Fusion/imu_orientation.h \
-           IMU_Sensor_Fusion/imu_orientation.cpp \
-           puara-gestures-arduino/src/IMU_Sensor_Fusion/
+        # 3. Copy IMU_Sensor_Fusion files into src/IMU_Sensor_Fusion/. Only the versions
+        # of puara-gestures up to 1.2.0 use them.
+        if grep -rq IMU_Sensor_Fusion puara-gestures/include; then
+          mkdir -p puara-gestures-arduino/src/IMU_Sensor_Fusion
+          cp IMU_Sensor_Fusion/imu_orientation.h \
+             IMU_Sensor_Fusion/imu_orientation.cpp \
+             puara-gestures-arduino/src/IMU_Sensor_Fusion/
+        fi
 
 
     - name: Upload puara-gesturesarduino artifact
