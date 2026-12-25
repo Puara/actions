@@ -58,6 +58,12 @@ runs:
               cp -rf "$source" ../puara-arduino/
             fi
           done
+          # The Arduino IDE offers to install these libraries, which the OSC and BLE examples need.
+          # The line is only in the Arduino library, because PlatformIO also reads the
+          # library.properties of puara-module and would add both libraries to every project.
+          if ! grep -q "^depends=" ../puara-arduino/library.properties; then
+            echo "depends=OSC,NimBLE-Arduino" >> ../puara-arduino/library.properties
+          fi
         )
         # 3. Copy puara-module-templates
         (

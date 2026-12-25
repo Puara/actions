@@ -10,6 +10,7 @@ Generates the `puara-arduino` library from source templates and modules.
 - Checks out `puara-module` and `puara-module-templates` repositories
 - Checks out the `puara-arduino` repository (requires token for write access)
 - Copies module sources and compiles templates into Arduino example sketches
+- Declares the libraries that the examples need (`depends` in `library.properties`), so the Arduino IDE offers to install them
 - Uploads the generated library as an artifact
 
 **Inputs:**
